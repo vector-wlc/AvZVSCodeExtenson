@@ -290,12 +290,12 @@ export class Avz {
             exePath = execSync(
                 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process -Filter "Name='${pvzExeName}'" | Select-Object -ExpandProperty ExecutablePath`,
                 { shell: "powershell.exe", encoding: "utf8" }
-            ).trim();
+            ).split("\n", 1)[0].trim();
         } catch (e) {
             vscode.window.showWarningMessage(vscode.l10n.t("An error occurred while using PowerShell ({0}); fall back to WMIC.", (e as Error).message));
 
             // For older PCs that don't have PowerShell preinstalled
-            exePath = execSync(`chcp 65001 > nul & wmic process where name="${pvzExeName}" get ExecutablePath`).split("\n")[1].trim();
+            exePath = execSync(`chcp 65001 > nul & wmic process where name="${pvzExeName}" get ExecutablePath`).split("\n", 2)[1].trim();
         }
         if (exePath === "") {
             vscode.window.showErrorMessage(vscode.l10n.t("PvZ is not activated!"));
@@ -308,7 +308,7 @@ export class Avz {
 
     public getPvzProcessId(): string {
         const pvzExeName = vscode.workspace.getConfiguration().get<string>("avzConfigure.pvzExeName")!;
-        const output = execSync(`chcp 65001 > nul & tasklist /fo csv /nh /fi "IMAGENAME eq ${pvzExeName}"`).trim();
+        const output = execSync(`chcp 65001 > nul & tasklist /fo csv /nh /fi "IMAGENAME eq ${pvzExeName}"`);
         const found = output.match(/^"[^"]*","(\d+)"/);
         if (found) {
             const pid = found[1];
