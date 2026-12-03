@@ -12,6 +12,7 @@
   "AvZ library being compiled": "正在編譯 AvZ 庫",
   "AvZ was built successfully.": "AvZ 構建成功！",
   "Failed to build AvZ ({error})": "AvZ 構建失敗（{error}）",
+  "An error occurred while using PowerShell ({0}); fall back to WMIC.": "使用 PowerShell 時發生錯誤（{0}）；回退到 WMIC。",
   "PvZ is not activated!": "PvZ 未啟動！",
   "Executable path of PvZ has been found: {0}": "已找到 PvZ 執行檔的所在路徑：{0}",
   "Process ID of PvZ has been found: {0}": "已找到 PvZ 的行程 ID：{0}",

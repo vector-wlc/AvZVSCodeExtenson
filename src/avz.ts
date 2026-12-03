@@ -31,7 +31,7 @@ const CLANGD_EXTENSION_ID = "llvm-vs-code-extensions.vscode-clangd";
 
 const exec = util.promisify(childProcess.exec);
 
-const execSync = (command: string): string => childProcess.execSync(command, { encoding: "utf8" });
+const execSync = (command: string, options: childProcess.ExecSyncOptionsWithStringEncoding = { encoding: "utf8" }): string => childProcess.execSync(command, options);
 
 export class Avz {
     private static readonly avzRepoUrl: ReadonlyMap<RepoType, string> = new Map([
@@ -281,8 +281,18 @@ export class Avz {
 
     public getPvzExePath(): string {
         const pvzExeName = vscode.workspace.getConfiguration().get<string>("avzConfigure.pvzExeName")!;
-        const output = execSync(`wmic process where name="${pvzExeName}" get ExecutablePath`);
-        const exePath = output.split("\n")[1].trim();
+        let exePath = "";
+        try {
+            exePath = execSync(
+                `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process -Filter "Name='${pvzExeName}'" | Select-Object -ExpandProperty ExecutablePath`,
+                { shell: "powershell.exe", encoding: "utf8" }
+            ).trim();
+        } catch (e) {
+            vscode.window.showWarningMessage(vscode.l10n.t("An error occurred while using PowerShell ({0}); fall back to WMIC.", (e as Error).message));
+
+            // For older PCs that don't have PowerShell preinstalled
+            exePath = execSync(`chcp 65001 > nul & wmic process where name="${pvzExeName}" get ExecutablePath`).split("\n")[1].trim();
+        }
         if (exePath === "") {
             vscode.window.showErrorMessage(vscode.l10n.t("PvZ is not activated!"));
         } else {
@@ -294,14 +304,15 @@ export class Avz {
 
     public getPvzProcessId(): string {
         const pvzExeName = vscode.workspace.getConfiguration().get<string>("avzConfigure.pvzExeName")!;
-        const output = execSync(`wmic process where name="${pvzExeName}" get ProcessId`);
-        const pid = output.split("\n")[1].trim();
-        if (pid === "") {
-            vscode.window.showErrorMessage(vscode.l10n.t("PvZ is not activated!"));
-        } else {
+        const output = execSync(`chcp 65001 > nul & tasklist /fo csv /nh /fi "IMAGENAME eq ${pvzExeName}"`).trim();
+        const found = output.match(/^"[^"]*","(\d+)"/);
+        if (found) {
+            const pid = found[1];
             vscode.window.showInformationMessage(vscode.l10n.t("Process ID of PvZ has been found: {0}", pid));
+            return pid;
         }
-        return pid;
+        vscode.window.showErrorMessage(vscode.l10n.t("PvZ is not activated!"));
+        return "";
     }
 
 
