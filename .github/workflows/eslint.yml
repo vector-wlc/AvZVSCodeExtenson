@@ -3,12 +3,12 @@ name: ESLint
 on:
   push:
     paths:
-      - 'eslint.config.js'
-      - 'src/**'
+      - eslint.config.js
+      - src/**
   pull_request:
     paths:
-      - 'eslint.config.js'
-      - 'src/**'
+      - eslint.config.js
+      - src/**
 
 jobs:
   eslint:
@@ -22,10 +22,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
       - name: Install ESLint
-        run: |
-          npm install eslint
-          npm install @microsoft/eslint-formatter-sarif
+        run: npm install eslint @microsoft/eslint-formatter-sarif
 
       - name: Run ESLint
         env:
