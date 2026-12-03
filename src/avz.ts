@@ -174,6 +174,10 @@ export class Avz {
             vscode.window.showErrorMessage(vscode.l10n.t("Please open the script file that needs to be run"));
             return;
         }
+        if (vscode.window.activeTextEditor.document.languageId !== "cpp") {
+            vscode.window.showErrorMessage(vscode.l10n.t("The current file is not a C++ source file."));
+            return;
+        }
         if (!(await vscode.window.activeTextEditor.document.save())) {
             vscode.window.showErrorMessage(vscode.l10n.t("Failed to save the script file."));
             return;

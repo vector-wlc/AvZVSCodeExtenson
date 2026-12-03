@@ -6,6 +6,7 @@
   "Set AvZ directory": "设置 AvZ 目录",
   "Select AvZ installed directory": "选择 AvZ 安装目录",
   "Please open the script file that needs to be run": "请打开需要运行的脚本文件",
+  "The current file is not a C++ source file.": "当前文件不是 C++ 源文件。",
   "Failed to save the script file.": "保存脚本文件失败。",
   "Script was compiled successfully.": "脚本编译成功！",
   "Failed to compile script ({error})": "脚本编译失败（{error}）",

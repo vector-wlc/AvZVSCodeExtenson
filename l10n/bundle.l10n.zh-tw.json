@@ -6,6 +6,7 @@
   "Set AvZ directory": "設定 AvZ 目錄",
   "Select AvZ installed directory": "選擇 AvZ 安裝目錄",
   "Please open the script file that needs to be run": "請開啟需要執行的指令碼檔案",
+  "The current file is not a C++ source file.": "當前檔案不是 C++ 原始檔。",
   "Failed to save the script file.": "儲存指令碼檔案失敗。",
   "Script was compiled successfully.": "指令碼編譯成功！",
   "Failed to compile script ({error})": "指令碼編譯失敗（{error}）",
