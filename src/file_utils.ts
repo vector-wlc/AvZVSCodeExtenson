@@ -38,7 +38,10 @@ export function writeFile(path: string, str: string, canOverwrite: boolean = tru
     }
 }
 
-export function downloadFile(srcUrl: string, destPath: string, showProgress: boolean = false): Thenable<void> {
+/**
+ * @param isProgressNotification 为空时不显示进度, 为 false 时进度在状态栏中显示, 为 true 时进度作为通知显示
+ */
+export function downloadFile(srcUrl: string, destPath: string, isProgressNotification?: boolean, taskTitle?: string): Thenable<void> {
     const download = (progress?: vscode.Progress<{
         message?: string;
         increment?: number;
@@ -49,7 +52,7 @@ export function downloadFile(srcUrl: string, destPath: string, showProgress: boo
                 res.resume(); // 丢弃数据以减少内存占用
                 return;
             }
-            if (showProgress) {
+            if (isProgressNotification) {
                 const total = Number(res.headers["content-length"] ?? "0");
                 if (total > 0) {
                     let received = 0;
@@ -77,26 +80,35 @@ export function downloadFile(srcUrl: string, destPath: string, showProgress: boo
         }).on("error", (err) => { reject(err); });
     });
 
-    if (!showProgress) {
+    if (isProgressNotification === undefined) {
         return download();
     }
     return vscode.window.withProgress({
-        location: vscode.ProgressLocation.Notification,
-        title: vscode.l10n.t("Downloading"),
+        location: vscode.ProgressLocation[isProgressNotification ? "Notification" : "Window"],
+        title: taskTitle,
         cancellable: false
     }, download);
+}
+
+export interface DownloadToPickOptions {
+    downloadTaskTitle?: string;
+    pickerTitle?: string;
+
+    /** 
+     * 用于过滤选项的谓词
+     */
+    predicate?: (option: string) => boolean;
 }
 
 export async function downloadToPick(
     srcUrl: string,
     destPath: string,
-    title: string,
-    pred?: (option: string) => boolean // 用于过滤选项的谓词
+    options?: DownloadToPickOptions
 ): Promise<string | undefined> {
-    await downloadFile(srcUrl, destPath);
-    const options = readFileLines(destPath).filter(pred ?? (() => true));
-    if (options.length === 0) {
+    await downloadFile(srcUrl, destPath, (options?.downloadTaskTitle === undefined ? undefined : false), options?.downloadTaskTitle);
+    const optionList = readFileLines(destPath).filter(options?.predicate ?? (() => true));
+    if (optionList.length === 0) {
         throw new Error("No valid options to select");
     }
-    return vscode.window.showQuickPick(options, { title: title });
+    return vscode.window.showQuickPick(optionList, { title: options?.pickerTitle });
 }

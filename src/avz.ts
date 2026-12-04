@@ -344,15 +344,14 @@ export class Avz {
         // 下载版本列表
         const avzVersionListUrl = `${Avz.avzRepoUrl.get(downloadSrc)}/release/version.txt`;
         const avzVersionListPath = this.tmpDir + "/version.txt";
-        const avzVersion = await fileUtils.downloadToPick(
-            avzVersionListUrl,
-            avzVersionListPath,
-            vscode.l10n.t("Select AvZ Version"),
-            (version) => version.startsWith(`env${this.envType}/`)
-        ).then(
+        const avzVersion = await fileUtils.downloadToPick(avzVersionListUrl, avzVersionListPath, {
+            downloadTaskTitle: vscode.l10n.t("Getting AvZ version list"),
+            pickerTitle: vscode.l10n.t("Select AvZ Version"),
+            predicate: (version) => version.startsWith(`env${this.envType}/`),
+        }).then(
             (selection) => selection,
             (err: Error) => {
-                vscode.window.showErrorMessage(vscode.l10n.t("Failed to get the list of AvZ versions ({error})", { error: err.message }));
+                vscode.window.showErrorMessage(vscode.l10n.t("Failed to get AvZ version list ({error})", { error: err.message }));
                 return undefined;
             }
         );
@@ -364,7 +363,7 @@ export class Avz {
         const avzFileUrl = `${Avz.avzRepoUrl.get(downloadSrc)}/release/${avzVersion}`;
         const avzFilePath = this.tmpDir + "/avz.zip";
         try {
-            await fileUtils.downloadFile(avzFileUrl, avzFilePath, true);
+            await fileUtils.downloadFile(avzFileUrl, avzFilePath, true, vscode.l10n.t("Downloading AvZ"));
         } catch (e) {
             vscode.window.showErrorMessage(vscode.l10n.t("Failed to download AvZ package ({error})", { error: (e as Error).message }));
             return;
@@ -431,10 +430,13 @@ export class Avz {
 
         const extensionListUrl = `${Avz.extensionRepoUrl.get(downloadSrc)}/extension_list.txt`;
         const extensionListPath = this.tmpDir + "/extension_list.txt";
-        const fullName = await fileUtils.downloadToPick(extensionListUrl, extensionListPath, vscode.l10n.t("Select Extension")).then(
+        const fullName = await fileUtils.downloadToPick(extensionListUrl, extensionListPath, {
+            downloadTaskTitle: vscode.l10n.t("Getting extension list"),
+            pickerTitle: vscode.l10n.t("Select Extension"),
+        }).then(
             (selection) => selection,
             (err: Error) => {
-                vscode.window.showErrorMessage(vscode.l10n.t("Failed to get the list of extensions ({error})", { error: err.message }));
+                vscode.window.showErrorMessage(vscode.l10n.t("Failed to get extension list ({error})", { error: err.message }));
                 return undefined;
             }
         );
@@ -444,10 +446,13 @@ export class Avz {
 
         const versionListUrl = `${Avz.extensionRepoUrl.get(downloadSrc)}/${fullName}/version.txt`;
         const versionListPath = this.tmpDir + "/version.txt";
-        const version = await fileUtils.downloadToPick(versionListUrl, versionListPath, vscode.l10n.t("Select Version")).then(
+        const version = await fileUtils.downloadToPick(versionListUrl, versionListPath, {
+            downloadTaskTitle: vscode.l10n.t("Getting extension version list"),
+            pickerTitle: vscode.l10n.t("Select Extension Version"),
+        }).then(
             (selection) => selection,
             (err: Error) => {
-                vscode.window.showErrorMessage(vscode.l10n.t("Failed to get the list of extension versions ({error})", { error: err.message }));
+                vscode.window.showErrorMessage(vscode.l10n.t("Failed to get extension version list ({error})", { error: err.message }));
                 return undefined;
             }
         );
@@ -478,7 +483,7 @@ export class Avz {
         const extensionUrl = `${Avz.extensionRepoUrl.get(downloadSrc)}/${extensionFullName}/release/${extensionVersion}.zip`;
         const extensionPath = this.tmpDir + "/extension.zip";
         try {
-            await fileUtils.downloadFile(extensionUrl, extensionPath, true);
+            await fileUtils.downloadFile(extensionUrl, extensionPath, true, vscode.l10n.t('Downloading extension "{0}"', extensionName));
         } catch (e) {
             vscode.window.showErrorMessage(vscode.l10n.t('Failed to download extension "{name}" ({error})', { name: extensionName, error: (e as Error).message }));
             return;
