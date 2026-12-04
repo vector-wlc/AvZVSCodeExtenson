@@ -289,7 +289,7 @@ export class Avz {
         try {
             exePath = execSync(
                 `[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new(); Get-CimInstance Win32_Process -Filter "Name='${pvzExeName}'" | Select-Object -ExpandProperty ExecutablePath`,
-                { shell: "powershell.exe", encoding: "utf8" }
+                { shell: "powershell", encoding: "utf8" }
             ).split("\n", 1)[0].trim();
         } catch (e) {
             vscode.window.showWarningMessage(vscode.l10n.t("An error occurred while using PowerShell ({0}); fall back to WMIC.", (e as Error).message));
